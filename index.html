@@ -1,273 +1,312 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8" />
-  <title>Coleta de Informações do Usuário (legal)</title>
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <style>
-    body { font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; padding: 20px; background:#f6f7fb; color:#222; }
-    .card { background:white; border-radius:10px; padding:18px; box-shadow:0 6px 18px rgba(20,20,40,0.06); max-width:900px; margin:12px auto; }
-    h1 { margin:0 0 10px 0; font-size:20px; }
-    pre { background:#0f1724; color:#dbeafe; padding:12px; border-radius:6px; overflow:auto; }
-    .row { display:flex; gap:12px; flex-wrap:wrap; }
-    .col { flex:1 1 300px; min-width:260px; }
-    label { font-weight:600; display:block; margin-top:8px; }
-    button { margin-top:12px; padding:10px 14px; border-radius:8px; border:0; cursor:pointer; background:#0ea5e9; color:white; }
-    small { color:#555; }
-  </style>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Coleta Avançada (legal)</title>
+<style>
+  :root{--bg:#f6f7fb;--card:#fff;--muted:#666;--accent:#06a6d6}
+  body{font-family:Inter,system-ui,Arial; background:var(--bg); color:#111; margin:0; padding:20px}
+  .card{background:var(--card); border-radius:12px; padding:18px; max-width:1100px; margin:16px auto; box-shadow:0 10px 30px rgba(10,10,30,0.06)}
+  h1{margin:0 0 6px}
+  p.muted{color:var(--muted); margin-top:0}
+  .grid{display:grid; grid-template-columns:1fr 420px; gap:18px}
+  .list label{display:block; font-weight:600; margin-top:10px}
+  .value{font-weight:400; color:#111}
+  pre{background:#0b1220;color:#dbeafe;padding:12px;border-radius:8px;overflow:auto; max-height:520px}
+  .btns{margin-top:12px}
+  button{background:var(--accent); color:white; border:0; padding:8px 12px; border-radius:8px; cursor:pointer; margin-right:8px}
+  small{color:var(--muted)}
+</style>
 </head>
 <body>
   <div class="card">
-    <h1>Informações do Usuário (coleta permitida)</h1>
-    <div class="row">
-      <div class="col" id="infoFields">
-        <p><small>Os dados abaixo são obtidos apenas com APIs públicas do navegador e um serviço de IP público. Localização só com permissão.</small></p>
-        <label>IP público: <span id="ip">—</span></label>
-        <label>Navegador (User-Agent): <span id="ua">—</span></label>
-        <label>Sistema operacional: <span id="os">—</span></label>
-        <label>Resolução: <span id="res">—</span></label>
-        <label>Fuso horário: <span id="tz">—</span></label>
-        <label>Idioma: <span id="lang">—</span></label>
-        <label>GPU (WebGL vendor/renderer): <span id="gpu">—</span></label>
-        <label>CPU (núcleos): <span id="cpu">—</span></label>
-        <label>RAM aproximada (GB): <span id="ram">—</span></label>
-        <label>Tipo de conexão: <span id="conn">—</span></label>
-        <label>Fingerprint (SHA-256): <span id="fp">—</span></label>
-        <label>Permissões (camera/microfone/localização/notifications): <span id="perms">—</span></label>
-        <label>Localização (se permitida): <span id="loc">—</span></label>
+    <h1>Coleta Avançada de Dados (legal)</h1>
+    <p class="muted">Coleta apenas informações públicas do navegador. Localização/Camera/Microfone só com permissão.</p>
 
-        <div>
-          <button id="btnRefresh">Atualizar dados</button>
-          <button id="btnCopy">Copiar JSON</button>
-          <button id="btnGetLoc">Pedir Localização</button>
-        </div>
+    <div class="grid">
+      <div class="list" id="fields">
+        <label>IP público: <span class="value" id="ip">—</span></label>
+        <label>Navegador / User-Agent: <span class="value" id="ua">—</span></label>
+        <label>Sistema operacional: <span class="value" id="os">—</span></label>
+        <label>Resolução tela (screen): <span class="value" id="screenRes">—</span></label>
+        <label>Tamanho janela (inner): <span class="value" id="winSize">—</span></label>
+        <label>Pixel ratio: <span class="value" id="pixelRatio">—</span></label>
+        <label>Idioma: <span class="value" id="lang">—</span></label>
+        <label>Fuso horário: <span class="value" id="tz">—</span></label>
+        <label>GPU (WebGL): <span class="value" id="gpu">—</span></label>
+        <label>CPU — núcleos: <span class="value" id="cpu">—</span></label>
+        <label>RAM aproximada (GB): <span class="value" id="ram">—</span></label>
+        <label>Tipo de conexão: <span class="value" id="connection">—</span></label>
+        <label>Fingerprint (SHA-256): <span class="value" id="fp">—</span></label>
+        <label>Plugins instalados (navigator.plugins): <span class="value" id="plugins">—</span></label>
+        <label>Adblock detectado: <span class="value" id="adblock">—</span></label>
+        <label>Permissões (camera/microfone/geo/notifications): <span class="value" id="perms">—</span></label>
       </div>
 
-      <div class="col">
-        <label>JSON gerado</label>
-        <pre id="jsonOut">Aguardando...</pre>
+      <div>
+        <label>JSON resultado</label>
+        <pre id="jsonOut">Aguardando coleta...</pre>
+        <div class="btns">
+          <button id="btnRefresh">Atualizar</button>
+          <button id="btnCopy">Copiar JSON</button>
+          <button id="btnRequestGeo">Pedir Localização</button>
+        </div>
+        <small>Obs: IP público obtido via serviço público (ipify).</small>
       </div>
     </div>
   </div>
 
 <script>
-(async function() {
-  // --- helpers ---
+(async function(){
+  // UTIL
   const $ = id => document.getElementById(id);
-
-  function detectOS(ua) {
+  function detectOS(ua){
     ua = ua.toLowerCase();
-    if (ua.includes("windows")) return "Windows";
-    if (ua.includes("android")) return "Android";
-    if (ua.includes("iphone") || ua.includes("ipad") || ua.includes("ipod")) return "iOS";
-    if (ua.includes("mac os") || ua.includes("macintosh")) return "macOS";
-    if (ua.includes("linux")) return "Linux";
-    return "Desconhecido";
+    if (ua.includes('windows')) return 'Windows';
+    if (ua.includes('mac') || ua.includes('darwin')) return 'macOS';
+    if (ua.includes('android')) return 'Android';
+    if (ua.includes('iphone')||ua.includes('ipad')) return 'iOS';
+    if (ua.includes('linux')) return 'Linux';
+    return 'Desconhecido';
   }
 
-  async function sha256hex(str) {
-    const enc = new TextEncoder();
-    const data = enc.encode(str);
-    const digest = await crypto.subtle.digest('SHA-256', data);
-    const bytes = Array.from(new Uint8Array(digest));
-    return bytes.map(b => b.toString(16).padStart(2,'0')).join('');
+  async function sha256hex(str){
+    try{
+      const enc = new TextEncoder();
+      const data = enc.encode(str);
+      const digest = await crypto.subtle.digest('SHA-256', data);
+      return Array.from(new Uint8Array(digest)).map(b=>b.toString(16).padStart(2,'0')).join('');
+    }catch(e){ return null; }
   }
 
-  function getCanvasFingerprint() {
-    try {
-      const canv = document.createElement('canvas');
-      const ctx = canv.getContext('2d');
-      // desenho simples para fingerprint
-      ctx.textBaseline = "top";
-      ctx.font = "16px 'Arial'";
-      ctx.fillStyle = "#f60";
-      ctx.fillRect(125,1,62,20);
-      ctx.fillStyle = "#069";
-      ctx.fillText("Fingerprint test — Izzy", 2, 2);
-      ctx.fillStyle = "rgba(102, 204, 0, 0.7)";
-      ctx.fillText("✓", 12, 10);
-      // pequeno desenho
-      ctx.beginPath();
-      ctx.arc(50,50,20,0,Math.PI*2,true);
-      ctx.closePath();
-      ctx.fill();
-      const data = canv.toDataURL();
-      return data;
-    } catch (e) {
-      return '';
-    }
+  // IP público
+  async function getPublicIP(){
+    try{
+      const r = await fetch('https://api.ipify.org?format=json', {cache:'no-store'});
+      if(!r.ok) throw new Error('ip fail');
+      const j = await r.json();
+      return j.ip || null;
+    }catch(e){ return null; }
   }
 
-  function getWebGLInfo() {
-    try {
+  // WebGL GPU info
+  function getWebGLInfo(){
+    try{
       const canvas = document.createElement('canvas');
       const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
-      if (!gl) return {vendor: 'Unavailable', renderer: 'Unavailable'};
-
-      const dbgRenderInfo = gl.getExtension('WEBGL_debug_renderer_info');
-      let vendor = 'Unavailable', renderer = 'Unavailable';
-      if (dbgRenderInfo) {
-        vendor = gl.getParameter(dbgRenderInfo.UNMASKED_VENDOR_WEBGL);
-        renderer = gl.getParameter(dbgRenderInfo.UNMASKED_RENDERER_WEBGL);
-      } else {
-        // fallback: read basic GL_RENDERER & VENDOR (may be masked)
-        vendor = gl.getParameter(gl.VENDOR);
-        renderer = gl.getParameter(gl.RENDERER);
-      }
+      if(!gl) return {vendor: 'Unavailable', renderer: 'Unavailable'};
+      const dbg = gl.getExtension('WEBGL_debug_renderer_info');
+      const vendor = dbg ? gl.getParameter(dbg.UNMASKED_VENDOR_WEBGL) : gl.getParameter(gl.VENDOR);
+      const renderer = dbg ? gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
       return { vendor: String(vendor), renderer: String(renderer) };
-    } catch (e) {
+    }catch(e){
       return { vendor: 'Error', renderer: 'Error' };
     }
   }
 
-  async function getPublicIP() {
-    // usamos ipify (gratuito) — pode substituir por outro serviço
-    try {
-      const res = await fetch('https://api.ipify.org?format=json', {cache:'no-store'});
-      if (!res.ok) throw new Error('failed ip');
-      const j = await res.json();
-      return j.ip || null;
-    } catch(e) {
-      return null;
-    }
+  // Canvas fingerprint (base64) - used in hash
+  function getCanvasData(){
+    try{
+      const c = document.createElement('canvas');
+      c.width = 240; c.height = 60;
+      const ctx = c.getContext('2d');
+      ctx.textBaseline = 'top';
+      ctx.font = "16px 'Arial'";
+      ctx.fillStyle = '#f60';
+      ctx.fillRect(125,1,62,20);
+      ctx.fillStyle = '#069';
+      ctx.fillText('Izzy Fingerprint', 2, 2);
+      ctx.fillStyle = 'rgba(102, 204, 0, 0.7)';
+      ctx.fillText('✓', 12, 10);
+      return c.toDataURL();
+    }catch(e){ return ''; }
   }
 
-  async function queryPermission(name) {
-    try {
-      if (!navigator.permissions) return 'unknown';
-      const status = await navigator.permissions.query({name});
-      return status.state; // 'granted'|'denied'|'prompt'
-    } catch(e) {
+  // Plugins
+  function getPlugins(){
+    try{
+      if(navigator.plugins && navigator.plugins.length){
+        return Array.from(navigator.plugins).map(p=>p.name + (p.version ? ' v'+p.version : ''));
+      }
+      return [];
+    }catch(e){ return []; }
+  }
+
+  // adblock detection (simple) - create element with classname commonly blocked
+  function detectAdblock(){
+    return new Promise(resolve=>{
+      try{
+        const bait = document.createElement('div');
+        bait.className = 'pub_300x250 adbox adsbox ad-unit';
+        bait.style.width = '1px';
+        bait.style.height = '1px';
+        bait.style.position = 'absolute';
+        bait.style.left = '-9999px';
+        document.body.appendChild(bait);
+        window.setTimeout(()=>{
+          const blocked = !document.body.contains(bait) || getComputedStyle(bait).display === 'none' || bait.offsetParent === null || bait.clientHeight === 0;
+          bait.remove();
+          resolve(blocked);
+        }, 50);
+      }catch(e){
+        resolve(false);
+      }
+    });
+  }
+
+  // Permissions query helper
+  async function queryPerm(name){
+    try{
+      if(!navigator.permissions) return 'unsupported';
+      const s = await navigator.permissions.query({name});
+      return s.state; // 'granted'|'denied'|'prompt'
+    }catch(e){
       return 'unsupported';
     }
   }
 
-  async function getLocationIfAllowed() {
-    // só chama getCurrentPosition quando o usuário clicar no botão "Pedir Localização"
-    return new Promise((resolve) => {
-      if (!navigator.geolocation) return resolve({error:'unsupported'});
-      navigator.geolocation.getCurrentPosition(
-        pos => resolve({lat: pos.coords.latitude, lon: pos.coords.longitude, accuracy: pos.coords.accuracy}),
-        err => resolve({error: err.message || err.code})
-      );
-    });
+  // connection info
+  function getConnectionInfo(){
+    try{
+      const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      if(!conn) return null;
+      return {
+        effectiveType: conn.effectiveType || null,
+        downlink: conn.downlink || null,
+        rtt: conn.rtt || null,
+        saveData: conn.saveData || false
+      };
+    }catch(e){
+      return null;
+    }
   }
 
-  // --- coleta principal ---
-  async function collectAll(askLocation=false) {
+  // Build fingerprint from many pieces
+  async function buildFingerprint(dataParts){
+    const s = dataParts.join('||');
+    return await sha256hex(s);
+  }
+
+  // Main collect
+  async function collect(askLocation=false){
     const ua = navigator.userAgent || 'unknown';
     const os = detectOS(ua);
-    const resolution = (screen?.width || window.innerWidth) + " x " + (screen?.height || window.innerHeight);
-    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'Desconhecido';
-    const lang = navigator.language || navigator.userLanguage || 'Desconhecido';
+    const screenRes = (screen?.width||window.innerWidth) + ' x ' + (screen?.height||window.innerHeight);
+    const winSize = (window.innerWidth || 0) + ' x ' + (window.innerHeight || 0);
+    const pixelRatio = window.devicePixelRatio || 1;
+    const lang = navigator.language || navigator.userLanguage || 'unknown';
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'unknown';
     const webgl = getWebGLInfo();
-    const cpuCores = navigator.hardwareConcurrency || null;
-    const ramGB = (navigator.deviceMemory !== undefined) ? navigator.deviceMemory : null; // value in GB approx.
-    const connection = (navigator.connection && (navigator.connection.effectiveType || navigator.connection.type)) || null;
-    const canvasFP = getCanvasFingerprint();
-    const canvasHash = canvasFP ? await sha256hex(canvasFP) : null;
-
-    // fingerprint: combinar atributos e hash
-    const fpString = [
-      ua,
-      os,
-      resolution,
-      timezone,
-      lang,
-      webgl.vendor,
-      webgl.renderer,
-      cpuCores,
-      ramGB,
-      connection,
-      canvasHash
-    ].join('||');
-
-    const fpHash = await sha256hex(fpString);
-
-    // permissões (não acessa câmera/microfone; só verifica estado)
-    const permCamera = await queryPermission('camera').catch(()=> 'unsupported');
-    const permMicrophone = await queryPermission('microphone').catch(()=> 'unsupported');
-    const permGeo = await queryPermission('geolocation').catch(()=> 'unsupported');
-    const permNotify = await queryPermission('notifications').catch(()=> 'unsupported');
+    const cpu = navigator.hardwareConcurrency || null;
+    const ram = navigator.deviceMemory || null; // approximate in GB
+    const conn = getConnectionInfo();
+    const plugins = getPlugins();
+    const adblock = await detectAdblock();
+    const canvasData = getCanvasData();
+    const canvasHash = canvasData ? await sha256hex(canvasData) : null;
 
     const ip = await getPublicIP();
 
+    // fingerprint: combine user-agent, webgl renderer/vendor, plugins, canvasHash, screen etc
+    const fpParts = [
+      ua,
+      os,
+      screenRes,
+      winSize,
+      pixelRatio,
+      lang,
+      tz,
+      webgl.vendor,
+      webgl.renderer,
+      cpu,
+      ram,
+      conn ? conn.effectiveType : '',
+      plugins.join(','),
+      canvasHash || ''
+    ].map(x => String(x||'')).filter(x=>x.length>0);
+
+    const fp = await buildFingerprint(fpParts);
+
+    // permissions
+    const permCamera = await queryPerm('camera');
+    const permMicrophone = await queryPerm('microphone');
+    const permGeo = await queryPerm('geolocation');
+    const permNotif = await queryPerm('notifications');
+
+    // location only if asked (requires user prompt)
     let location = null;
-    if (askLocation) {
-      location = await getLocationIfAllowed();
+    if(askLocation && navigator.geolocation){
+      location = await new Promise(resolve=>{
+        navigator.geolocation.getCurrentPosition(
+          pos => resolve({lat: pos.coords.latitude, lon: pos.coords.longitude, accuracy: pos.coords.accuracy}),
+          err => resolve({error: err?.message || err?.code})
+        );
+      });
     }
 
-    const data = {
+    return {
       ip_publico: ip,
       user_agent: ua,
       sistema_operacional: os,
-      resolucao: resolution,
-      fuso_horario: timezone,
+      screen_resolution: screenRes,
+      window_size: winSize,
+      pixel_ratio: pixelRatio,
       idioma: lang,
+      fuso_horario: tz,
       gpu_vendor: webgl.vendor,
       gpu_renderer: webgl.renderer,
-      cpu_cores: cpuCores,
-      ram_gb_aproximada: ramGB,
-      tipo_conexao: connection,
-      fingerprint_sha256: fpHash,
-      canvas_fingerprint_hash: canvasHash,
-      permissoes: {
+      cpu_cores: cpu,
+      ram_gb_approx: ram,
+      tipo_conexao: conn,
+      fingerprint_sha256: fp,
+      canvas_hash_sha256: canvasHash,
+      plugins: plugins,
+      adblock_detected: adblock,
+      permissions: {
         camera: permCamera,
-        microfone: permMicrophone,
-        geolocalizacao: permGeo,
-        notificacoes: permNotify
+        microphone: permMicrophone,
+        geolocation: permGeo,
+        notifications: permNotif
       },
-      localizacao: location // null se não foi pedida/permitida
+      localizacao: location
     };
-
-    return data;
   }
 
-  // --- UI wiring ---
-  async function refresh(askLocation=false) {
+  // UI wiring
+  async function refresh(askLocation=false){
     $('jsonOut').textContent = 'Coletando...';
-    const d = await collectAll(askLocation);
+    const d = await collect(askLocation);
     $('ip').textContent = d.ip_publico || '—';
     $('ua').textContent = d.user_agent;
     $('os').textContent = d.sistema_operacional;
-    $('res').textContent = d.resolucao;
-    $('tz').textContent = d.fuso_horario;
+    $('screenRes').textContent = d.screen_resolution;
+    $('winSize').textContent = d.window_size;
+    $('pixelRatio').textContent = d.pixel_ratio;
     $('lang').textContent = d.idioma;
+    $('tz').textContent = d.fuso_horario;
     $('gpu').textContent = `${d.gpu_vendor} / ${d.gpu_renderer}`;
     $('cpu').textContent = d.cpu_cores ?? '—';
-    $('ram').textContent = d.ram_gb_aproximada ?? '—';
-    $('conn').textContent = d.tipo_conexao ?? '—';
+    $('ram').textContent = d.ram_gb_approx ?? '—';
+    $('connection').textContent = d.tipo_conexao ? JSON.stringify(d.tipo_conexao) : '—';
     $('fp').textContent = (d.fingerprint_sha256 || '—').slice(0,64);
-    $('perms').textContent = `camera:${d.permissoes.camera} • microfone:${d.permissoes.microfone} • geo:${d.permissoes.geolocalizacao} • notif:${d.permissoes.notificacoes}`;
-    $('loc').textContent = (d.localizacao ? (d.localizacao.lat ? `${d.localizacao.lat.toFixed(6)}, ${d.localizacao.lon.toFixed(6)} (acc ${d.localizacao.accuracy}m)` : JSON.stringify(d.localizacao)) : '—');
+    $('plugins').textContent = (d.plugins && d.plugins.length) ? d.plugins.join(' | ') : '—';
+    $('adblock').textContent = d.adblock_detected ? 'Sim' : 'Não';
+    $('perms').textContent = `camera:${d.permissions.camera} • mic:${d.permissions.microphone} • geo:${d.permissions.geolocation} • notif:${d.permissions.notifications}`;
     $('jsonOut').textContent = JSON.stringify(d, null, 2);
-    // store last
-    window.__lastCollected = d;
+    window.lastCollected = d;
   }
 
-  // initial load (without location)
+  // initial
   await refresh(false);
 
-  $('btnRefresh').addEventListener('click', async ()=> {
-    $('btnRefresh').disabled = true;
-    await refresh(false);
-    $('btnRefresh').disabled = false;
+  $('btnRefresh').addEventListener('click', ()=> refresh(false));
+  $('btnCopy').addEventListener('click', ()=>{
+    const d = window.lastCollected;
+    if(!d) return alert('Nada coletado ainda.');
+    navigator.clipboard.writeText(JSON.stringify(d, null, 2)).then(()=> alert('JSON copiado!')).catch(()=> alert('Falha ao copiar.'));
   });
-
-  $('btnGetLoc').addEventListener('click', async ()=> {
-    // Pedir localização explicitamente (vai abrir prompt do navegador)
-    $('btnGetLoc').disabled = true;
-    await refresh(true);
-    $('btnGetLoc').disabled = false;
-  });
-
-  $('btnCopy').addEventListener('click', ()=> {
-    const data = window.__lastCollected || null;
-    if (!data) return alert('Nenhum dado coletado ainda.');
-    navigator.clipboard.writeText(JSON.stringify(data, null, 2)).then(()=> {
-      alert('JSON copiado para a área de transferência.');
-    }).catch(()=> alert('Falha ao copiar.'));
-  });
+  $('btnRequestGeo').addEventListener('click', ()=> refresh(true));
 
 })();
 </script>
